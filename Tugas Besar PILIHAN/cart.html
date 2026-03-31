@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keranjang</title>
+
+<style>
+html{
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-image: url("themodern.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* ================= HEADER FROSTED CHARCOAL ================= */
+header {
+    background: rgba(34, 34, 38, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 18px 25px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Garis Silver */
+header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        135deg,
+        rgba(192,192,192,0.15) 0px,
+        rgba(192,192,192,0.15) 1px,
+        transparent 1px,
+        transparent 12px
+    );
+    pointer-events: none;
+}
+
+/* Back button */
+.back-btn {
+    font-size: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #e5e5e5;
+    z-index: 2;
+}
+
+/* Title center */
+.header-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    color: #e5e5e5;
+    z-index: 2;
+}
+
+/* Menu kanan */
+.menu-btn {
+    margin-left: auto;
+    cursor: pointer;
+    color: #e5e5e5;
+    font-weight: bold;
+    z-index: 2;
+}
+
+/* Dropdown */
+.dropdown {
+    display: none;
+    position: absolute;
+    right: 20px;
+    top: 65px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    overflow: hidden;
+    z-index: 10;
+    min-width: 150px;
+}
+
+.dropdown a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: black;
+}
+
+.dropdown a:hover {
+    background: #f0f0f0;
+}
+
+/* ================= CONTAINER ================= */
+.container {
+    padding: 20px;
+    background: rgba(255,255,255,0.9);
+    margin: 20px;
+    border-radius: 15px;
+}
+
+/* CART ITEM */
+.cart-item {
+    background: white;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.cart-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.cart-info img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.checkbox {
+    transform: scale(1.2);
+}
+
+button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #27ae60;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.delete {
+    background: #e74c3c;
+}
+
+/* ================= SECTION TENTANG ================= */
+.about-section {
+    background: rgba(255,255,255,0.9);
+    margin: 40px 20px;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <span class="back-btn" onclick="goBack()">←</span>
+    <h2 class="header-title">🛒Keranjang</h2>
+    <div class="menu-btn" onclick="toggleMenu()">☰ Menu</div>
+</header>
+
+<!-- Dropdown -->
+<div class="dropdown" id="dropdownMenu">
+    <a href="#tentang">Tentang</a>
+</div>
+
+<div class="container">
+    <div id="cartItems"></div>
+    <h3>Total: Rp <span id="total">0</span></h3>
+    <button onclick="checkout()">Checkout</button>
+</div>
+
+<!-- SECTION TENTANG -->
+<section id="tentang" class="about-section">
+    <h2>Tentang Kami</h2>
+    <p>
+        YoungAsianBoy adalah toko online yang menyediakan produk fashion modern 
+        dengan kualitas terbaik dan harga terjangkau.
+    </p>
+</section>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function toggleMenu(){
+    let menu = document.getElementById("dropdownMenu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+/* Tutup dropdown jika klik di luar */
+window.onclick = function(e){
+    if(!e.target.matches('.menu-btn')){
+        document.getElementById("dropdownMenu").style.display = "none";
+    }
+}
+
+function renderCart() {
+    let cartItems = document.getElementById("cartItems");
+    let total = 0;
+    cartItems.innerHTML = "";
+
+    cart.forEach((item, index) => {
+
+        if(item.selected){
+            total += item.price;
+        }
+
+        cartItems.innerHTML += `
+            <div class="cart-item">
+                <div class="cart-info">
+                    <input type="checkbox" class="checkbox"
+                        ${item.selected ? "checked" : ""}
+                        onchange="toggleSelect(${index})">
+
+                    <img src="${item.image}">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        Rp ${item.price}
+                    </div>
+                </div>
+
+                <button class="delete" onclick="removeItem(${index})">
+                    Hapus
+                </button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function toggleSelect(index){
+    cart[index].selected = !cart[index].selected;
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+}
+
+function checkout() {
+    let selectedItems = cart.filter(item => item.selected);
+
+    if(selectedItems.length === 0){
+        alert("Pilih produk terlebih dahulu!");
+        return;
+    }
+
+    alert("Checkout berhasil 🎉 Terima kasih sudah berbelanja!");
+    cart = [];
+    localStorage.removeItem("cart");
+    renderCart();
+}
+
+function goBack() {
+    window.location.href = "index.html";
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
